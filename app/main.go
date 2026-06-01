@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 )
@@ -18,6 +19,17 @@ func main() {
 
 	// TODO: Uncomment the code below to pass the first stage
 	//
+
+	/*reader := bufio.NewReader(os.Stdin)
+
+	input, err := reader.ReadString('\n')
+
+	if err != nil {
+		fmt.Println("Could not read from stdin: ", err.Error())
+		os.Exit(0)
+	}
+	*/
+
 	listener, err := net.Listen("tcp", "0.0.0.0:4221")
 	if err != nil {
 		fmt.Println("Failed to bind to port 4221")
@@ -61,7 +73,39 @@ func handleConnection(conn net.Conn) {
 	//host_line := request[1]
 	//host := strings.Split(host_line, ": ")[1]
 
-	if strings.HasPrefix(target, "/echo") {
+	if strings.HasPrefix(target, "/files") {
+		dir := os.Args[2]
+		m := len("/files")
+		//mn := strings.TrimSpace(target)
+
+		fileName := target[m:]
+
+		_, err := os.Stat(filepath.Join(dir, fileName))
+
+		if err != nil {
+			//if errors.Is(err, os.ErrNotExist) {
+			conn.Write([]byte("HTTP/1/1 404 Not Found\r\n\r\n"))
+			//}
+		} else {
+			fileContent, _ := os.ReadFile(filepath.Join(dir, fileName))
+
+			content_type := "Content-Type: application/octet-stream"
+			content_length := strings.Join([]string{"Content-Length:", strconv.Itoa(len(string(fileContent)))}, " ")
+
+			status := "200 OK"
+
+			status_line := strings.Join([]string{version, status}, " ")
+
+			headers := strings.Join([]string{content_type, content_length}, "\r\n")
+
+			res := strings.Join([]string{status_line, headers}, "\r\n")
+
+			response := strings.Join([]string{res, string(fileContent)}, "\r\n\r\n")
+
+			conn.Write([]byte(response))
+		}
+
+	} else if strings.HasPrefix(target, "/echo") {
 		m := len("/echo/")
 		mn := len(strings.TrimSpace(target))
 
