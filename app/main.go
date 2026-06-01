@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net"
 	"os"
+	"strings"
 )
 
 // Ensures gofmt doesn't remove the "net" and "os" imports above (feel free to remove this!)
@@ -23,12 +24,38 @@ func main() {
 	}
 
 	conn, e := listener.Accept()
+	defer conn.Close()
+
+	buf := make([]byte, 1024)
+
+	n, e := conn.Read(buf)
+
+	if e != nil {
+		fmt.Println("Failed to read from connection")
+	}
+
+	req := string(buf[0:n])
+	request := strings.Split(req, "\r\n")
+
+	request_line := request[0]
+
+	rql_split := strings.Split(request_line, " ")
+
+	//method := rql_split[0]
+	target := rql_split[1]
+
+	//host_line := request[1]
+	//host := strings.Split(host_line, ": ")[1]
+
 	if e != nil {
 		fmt.Println("Error accepting connection: ", err.Error())
 		os.Exit(1)
 	}
 
 	//buf := make([]byte, 1024)
-
-	conn.Write([]byte("HTTP/1.1 200 OK\r\n\r\n"))
+	if target == "/" {
+		conn.Write([]byte("HTTP/1.1 200 OK\r\n\r\n"))
+	} else {
+		conn.Write([]byte("HTTP/1.1 404 NOT FOUND\r\n\r\n"))
+	}
 }
