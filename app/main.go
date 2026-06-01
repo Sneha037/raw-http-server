@@ -160,7 +160,7 @@ func handleConnection(conn net.Conn) {
 			conn.Write([]byte("HTTP/1.1 404 Not Found\r\n\r\n"))
 		}
 	} else if method == "POST" {
-		dir := os.Args[1]
+		dir := os.Args[2]
 		//req_content_type := request[4]
 
 		n := len(request)
