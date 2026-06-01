@@ -57,7 +57,7 @@ func main() {
 	body := target[m:mn]
 
 	content_type := "Content-Type: text/plain"
-	content_length := "Content=Length" + string(mn-m)
+	content_length := "Content-Length: " + string(mn-m)
 
 	status := "200 OK"
 
