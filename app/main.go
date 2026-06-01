@@ -166,12 +166,7 @@ func handleConnection(conn net.Conn) {
 		n := len(request)
 
 		if req_content_type == "Content-Type: application/octet-stream" {
-			file, err := os.Create(filepath.Join(dir, target[len("/files"):]))
-
-			if err != nil {
-				fmt.Println(err)
-				return
-			}
+			file, _ := os.Create(filepath.Join(dir, target[len("/files"):]))
 
 			defer file.Close()
 
