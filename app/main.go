@@ -55,9 +55,12 @@ func main() {
 	mn := len(strings.TrimSpace(target))
 
 	body := target[m:mn]
+	fmt.Println(body)
 
 	content_type := "Content-Type: text/plain"
 	content_length := "Content-Length: " + string(mn-m)
+
+	fmt.Println(content_type, content_length)
 
 	status := "200 OK"
 
@@ -70,6 +73,7 @@ func main() {
 	res := strings.Join([]string{status_line, headers}, "\r\n")
 
 	response := strings.Join([]string{res, body}, "\r\n\r\n")
+	fmt.Println(response)
 
 	//buf := make([]byte, 1024)
 	conn.Write([]byte(response))
