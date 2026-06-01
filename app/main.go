@@ -59,7 +59,7 @@ func main() {
 	fmt.Println(mn - m)
 
 	content_type := "Content-Type: text/plain"
-	content_length := "Content-Length: " + string(mn-m)
+	content_length := strings.Join([]string{"Content-Length:", string(mn - m)}, " ")
 
 	fmt.Println(content_type, content_length)
 
