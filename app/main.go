@@ -24,13 +24,17 @@ func main() {
 	}
 
 	conn, e := listener.Accept()
+	if e != nil {
+		fmt.Println("Error accepting connection: ", e.Error())
+		os.Exit(1)
+	}
 	defer conn.Close()
 
 	buf := make([]byte, 1024)
 
-	n, e := conn.Read(buf)
+	n, er := conn.Read(buf)
 
-	if e != nil {
+	if er != nil {
 		fmt.Println("Failed to read from connection")
 	}
 
@@ -43,19 +47,30 @@ func main() {
 
 	//method := rql_split[0]
 	target := rql_split[1]
-
+	version := strings.TrimSpace(rql_split[2])
 	//host_line := request[1]
 	//host := strings.Split(host_line, ": ")[1]
 
-	if e != nil {
-		fmt.Println("Error accepting connection: ", err.Error())
-		os.Exit(1)
-	}
+	m := len("/echo/")
+	mn := len(strings.TrimSpace(target))
+
+	body := target[m:mn]
+
+	content_type := "Content-Type: text/plain"
+	content_length := "Content=Length" + string(mn-m)
+
+	status := "200OK"
+
+	// Forming the response
+
+	status_line := strings.Join([]string{version, status}, " ")
+
+	headers := strings.Join([]string{content_type, content_length}, "\r\n")
+
+	res := strings.Join([]string{status_line, headers}, "\r\n")
+
+	response := strings.Join([]string{res, body}, "\r\n\r\n")
 
 	//buf := make([]byte, 1024)
-	if target == "/" {
-		conn.Write([]byte("HTTP/1.1 200 OK\r\n\r\n"))
-	} else {
-		conn.Write([]byte("HTTP/1.1 404 Not Found\r\n\r\n"))
-	}
+	conn.Write([]byte(response))
 }
