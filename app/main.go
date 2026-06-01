@@ -161,18 +161,18 @@ func handleConnection(conn net.Conn) {
 		}
 	} else if method == "POST" {
 		dir := os.Args[1]
-		req_content_type := request[4]
+		//req_content_type := request[4]
 
 		n := len(request)
 
-		if req_content_type == "Content-Type: application/octet-stream" {
-			file, _ := os.Create(filepath.Join(dir, target[len("/files"):]))
+		//if req_content_type == "Content-Type: application/octet-stream" {
+		file, _ := os.Create(filepath.Join(dir, target[len("/files"):]))
 
-			defer file.Close()
+		defer file.Close()
 
-			file.Write([]byte(request[n-1]))
+		file.Write([]byte(request[n-1]))
 
-			conn.Write([]byte("HTTP/1.1 201 Created\r\n\r\n"))
-		}
+		conn.Write([]byte("HTTP/1.1 201 Created\r\n\r\n"))
+		//}
 	}
 }
