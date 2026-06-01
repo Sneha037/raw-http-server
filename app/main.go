@@ -59,7 +59,7 @@ func main() {
 	content_type := "Content-Type: text/plain"
 	content_length := "Content=Length" + string(mn-m)
 
-	status := "200OK"
+	status := "200 OK"
 
 	// Forming the response
 
