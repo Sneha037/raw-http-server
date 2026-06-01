@@ -67,32 +67,60 @@ func handleConnection(conn net.Conn) {
 	rql_split := strings.Split(request_line, " ")
 
 	//method := rql_split[0]
+	method := rql_split[0]
 	target := rql_split[1]
 	version := strings.TrimSpace(rql_split[2])
 
 	//host_line := request[1]
 	//host := strings.Split(host_line, ": ")[1]
+	if method == "GET" {
+		if strings.HasPrefix(target, "/files") {
+			dir := os.Args[2]
+			m := len("/files")
+			//mn := strings.TrimSpace(target)
 
-	if strings.HasPrefix(target, "/files") {
-		dir := os.Args[2]
-		m := len("/files")
-		//mn := strings.TrimSpace(target)
+			fileName := target[m:]
 
-		fileName := target[m:]
+			_, err := os.Stat(filepath.Join(dir, fileName))
 
-		_, err := os.Stat(filepath.Join(dir, fileName))
+			if err != nil {
+				//if errors.Is(err, os.ErrNotExist) {
+				conn.Write([]byte("HTTP/1.1 404 Not Found\r\n\r\n"))
+				//}
+			} else {
+				fileContent, _ := os.ReadFile(filepath.Join(dir, fileName))
 
-		if err != nil {
-			//if errors.Is(err, os.ErrNotExist) {
-			conn.Write([]byte("HTTP/1.1 404 Not Found\r\n\r\n"))
-			//}
-		} else {
-			fileContent, _ := os.ReadFile(filepath.Join(dir, fileName))
+				content_type := "Content-Type: application/octet-stream"
+				content_length := strings.Join([]string{"Content-Length:", strconv.Itoa(len(string(fileContent)))}, " ")
 
-			content_type := "Content-Type: application/octet-stream"
-			content_length := strings.Join([]string{"Content-Length:", strconv.Itoa(len(string(fileContent)))}, " ")
+				status := "200 OK"
 
+				status_line := strings.Join([]string{version, status}, " ")
+
+				headers := strings.Join([]string{content_type, content_length}, "\r\n")
+
+				res := strings.Join([]string{status_line, headers}, "\r\n")
+
+				response := strings.Join([]string{res, string(fileContent)}, "\r\n\r\n")
+
+				conn.Write([]byte(response))
+			}
+
+		} else if strings.HasPrefix(target, "/echo") {
+			m := len("/echo/")
+			mn := len(strings.TrimSpace(target))
+
+			body := target[m:mn]
+			fmt.Println(body)
+			fmt.Println(mn - m)
+
+			content_type := "Content-Type: text/plain"
+			content_length := strings.Join([]string{"Content-Length:", strconv.Itoa(mn - m)}, " ")
+
+			fmt.Println(content_type, content_length)
 			status := "200 OK"
+
+			// Forming the response
 
 			status_line := strings.Join([]string{version, status}, " ")
 
@@ -100,62 +128,56 @@ func handleConnection(conn net.Conn) {
 
 			res := strings.Join([]string{status_line, headers}, "\r\n")
 
-			response := strings.Join([]string{res, string(fileContent)}, "\r\n\r\n")
+			response := strings.Join([]string{res, body}, "\r\n\r\n")
+			fmt.Println(response)
+
+			//buf := make([]byte, 1024)
+			conn.Write([]byte(response))
+		} else if strings.HasPrefix(target, "/user-agent") {
+			content_type := "Content-Type: text/plain"
+			user_agent := strings.TrimSpace(strings.Split(request[2], " ")[1])
+			content_length := strings.Join([]string{"Content-Length:", strconv.Itoa(len(user_agent))}, " ")
+
+			fmt.Println(content_type, content_length)
+
+			status := "200 OK"
+
+			// Forming the response
+
+			status_line := strings.Join([]string{version, status}, " ")
+
+			headers := strings.Join([]string{content_type, content_length}, "\r\n")
+
+			res := strings.Join([]string{status_line, headers}, "\r\n")
+
+			response := strings.Join([]string{res, user_agent}, "\r\n\r\n")
 
 			conn.Write([]byte(response))
+
+		} else if target == "/" {
+			conn.Write([]byte("HTTP/1.1 200 OK\r\n\r\n"))
+		} else {
+			conn.Write([]byte("HTTP/1.1 404 Not Found\r\n\r\n"))
 		}
+	} else if method == "POST" {
+		dir := os.Args[1]
+		req_content_type := request[4]
 
-	} else if strings.HasPrefix(target, "/echo") {
-		m := len("/echo/")
-		mn := len(strings.TrimSpace(target))
+		n := len(request)
 
-		body := target[m:mn]
-		fmt.Println(body)
-		fmt.Println(mn - m)
+		if req_content_type == "Content-Type: application/octet-stream" {
+			file, err := os.Create(filepath.Join(dir, target[len("/files"):]))
 
-		content_type := "Content-Type: text/plain"
-		content_length := strings.Join([]string{"Content-Length:", strconv.Itoa(mn - m)}, " ")
+			if err != nil {
+				fmt.Println(err)
+				return
+			}
 
-		fmt.Println(content_type, content_length)
-		status := "200 OK"
+			defer file.Close()
 
-		// Forming the response
+			file.Write([]byte(request[n-1]))
 
-		status_line := strings.Join([]string{version, status}, " ")
-
-		headers := strings.Join([]string{content_type, content_length}, "\r\n")
-
-		res := strings.Join([]string{status_line, headers}, "\r\n")
-
-		response := strings.Join([]string{res, body}, "\r\n\r\n")
-		fmt.Println(response)
-
-		//buf := make([]byte, 1024)
-		conn.Write([]byte(response))
-	} else if strings.HasPrefix(target, "/user-agent") {
-		content_type := "Content-Type: text/plain"
-		user_agent := strings.TrimSpace(strings.Split(request[2], " ")[1])
-		content_length := strings.Join([]string{"Content-Length:", strconv.Itoa(len(user_agent))}, " ")
-
-		fmt.Println(content_type, content_length)
-
-		status := "200 OK"
-
-		// Forming the response
-
-		status_line := strings.Join([]string{version, status}, " ")
-
-		headers := strings.Join([]string{content_type, content_length}, "\r\n")
-
-		res := strings.Join([]string{status_line, headers}, "\r\n")
-
-		response := strings.Join([]string{res, user_agent}, "\r\n\r\n")
-
-		conn.Write([]byte(response))
-
-	} else if target == "/" {
-		conn.Write([]byte("HTTP/1.1 200 OK\r\n\r\n"))
-	} else {
-		conn.Write([]byte("HTTP/1.1 404 Not Found\r\n\r\n"))
+			conn.Write([]byte("HTTP/1.1 201 Created\r\n\r\n"))
+		}
 	}
 }
