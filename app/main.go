@@ -56,6 +56,7 @@ func main() {
 
 	body := target[m:mn]
 	fmt.Println(body)
+	fmt.Println(mn - m)
 
 	content_type := "Content-Type: text/plain"
 	content_length := "Content-Length: " + string(mn-m)
