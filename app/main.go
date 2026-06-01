@@ -30,5 +30,5 @@ func main() {
 
 	//buf := make([]byte, 1024)
 
-	conn.Write([]byte("HTTP/1.1 200OK\r\n\r\n"))
+	conn.Write([]byte("HTTP/1.1 200 OK\r\n\r\n"))
 }
