@@ -49,6 +49,7 @@ func main() {
 	//method := rql_split[0]
 	target := rql_split[1]
 	version := strings.TrimSpace(rql_split[2])
+
 	//host_line := request[1]
 	//host := strings.Split(host_line, ": ")[1]
 
@@ -58,6 +59,27 @@ func main() {
 		} else {
 			conn.Write([]byte("HTTP/1.1 404 Not Found\r\n\r\n"))
 		}
+
+	} else if strings.HasPrefix(target, "/user-agent") {
+		content_type := "Content-Type: text/plain"
+		user_agent := strings.TrimSpace(strings.Split(request[2], " ")[1])
+		content_length := strings.Join([]string{"Content-Length:", strconv.Itoa(len(user_agent))}, " ")
+
+		fmt.Println(content_type, content_length)
+
+		status := "200 OK"
+
+		// Forming the response
+
+		status_line := strings.Join([]string{version, status}, " ")
+
+		headers := strings.Join([]string{content_type, content_length}, "\r\n")
+
+		res := strings.Join([]string{status_line, headers}, "\r\n")
+
+		response := strings.Join([]string{res, user_agent}, "\r\n\r\n")
+
+		conn.Write([]byte(response))
 
 	} else {
 
@@ -72,7 +94,6 @@ func main() {
 		content_length := strings.Join([]string{"Content-Length:", strconv.Itoa(mn - m)}, " ")
 
 		fmt.Println(content_type, content_length)
-
 		status := "200 OK"
 
 		// Forming the response
