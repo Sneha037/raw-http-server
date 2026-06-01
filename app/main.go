@@ -84,7 +84,7 @@ func handleConnection(conn net.Conn) {
 
 		if err != nil {
 			//if errors.Is(err, os.ErrNotExist) {
-			conn.Write([]byte("HTTP/1/1 404 Not Found\r\n\r\n"))
+			conn.Write([]byte("HTTP/1.1 404 Not Found\r\n\r\n"))
 			//}
 		} else {
 			fileContent, _ := os.ReadFile(filepath.Join(dir, fileName))
