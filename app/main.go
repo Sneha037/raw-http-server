@@ -24,16 +24,16 @@ func main() {
 		os.Exit(1)
 	}
 
-	for {
+	//for {
 
-		conn, e := listener.Accept()
-		if e != nil {
-			fmt.Println("Error accepting connection: ", e.Error())
-			os.Exit(1)
-		}
-
-		go handleConnection(conn)
+	conn, e := listener.Accept()
+	if e != nil {
+		fmt.Println("Error accepting connection: ", e.Error())
+		os.Exit(1)
 	}
+
+	go handleConnection(conn)
+	//}
 }
 
 func handleConnection(conn net.Conn) {
