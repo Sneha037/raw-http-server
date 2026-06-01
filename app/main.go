@@ -53,36 +53,7 @@ func main() {
 	//host_line := request[1]
 	//host := strings.Split(host_line, ": ")[1]
 
-	if !strings.HasPrefix(target, "/echo") {
-		if target == "/" {
-			conn.Write([]byte("HTTP/1.1 200 OK\r\n\r\n"))
-		} else {
-			conn.Write([]byte("HTTP/1.1 404 Not Found\r\n\r\n"))
-		}
-
-	} else if strings.HasPrefix(target, "/user-agent") {
-		content_type := "Content-Type: text/plain"
-		user_agent := strings.TrimSpace(strings.Split(request[2], " ")[1])
-		content_length := strings.Join([]string{"Content-Length:", strconv.Itoa(len(user_agent))}, " ")
-
-		fmt.Println(content_type, content_length)
-
-		status := "200 OK"
-
-		// Forming the response
-
-		status_line := strings.Join([]string{version, status}, " ")
-
-		headers := strings.Join([]string{content_type, content_length}, "\r\n")
-
-		res := strings.Join([]string{status_line, headers}, "\r\n")
-
-		response := strings.Join([]string{res, user_agent}, "\r\n\r\n")
-
-		conn.Write([]byte(response))
-
-	} else {
-
+	if strings.HasPrefix(target, "/echo") {
 		m := len("/echo/")
 		mn := len(strings.TrimSpace(target))
 
@@ -109,5 +80,30 @@ func main() {
 
 		//buf := make([]byte, 1024)
 		conn.Write([]byte(response))
+	} else if strings.HasPrefix(target, "/user-agent") {
+		content_type := "Content-Type: text/plain"
+		user_agent := strings.TrimSpace(strings.Split(request[2], " ")[1])
+		content_length := strings.Join([]string{"Content-Length:", strconv.Itoa(len(user_agent))}, " ")
+
+		fmt.Println(content_type, content_length)
+
+		status := "200 OK"
+
+		// Forming the response
+
+		status_line := strings.Join([]string{version, status}, " ")
+
+		headers := strings.Join([]string{content_type, content_length}, "\r\n")
+
+		res := strings.Join([]string{status_line, headers}, "\r\n")
+
+		response := strings.Join([]string{res, user_agent}, "\r\n\r\n")
+
+		conn.Write([]byte(response))
+
+	} else if target == "/" {
+		conn.Write([]byte("HTTP/1.1 200 OK\r\n\r\n"))
+	} else {
+		conn.Write([]byte("HTTP/1.1 404 Not Found\r\n\r\n"))
 	}
 }
