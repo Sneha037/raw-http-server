@@ -132,7 +132,14 @@ func handleConnection(conn net.Conn) {
 
 			for _, line := range request {
 				if strings.HasPrefix(line, "Accept-Encoding") {
-					if strings.TrimSpace(strings.Split(line, " ")[1]) == "gzip" {
+					encoding := strings.Split(strings.TrimSpace(strings.Split(line, ": ")[1]), ",")
+					flag2 := false
+					for _, v := range encoding {
+						if strings.TrimSpace(v) == "gzip" {
+							flag2 = true
+						}
+					}
+					if flag2 {
 						content_encoding := "Content-Encoding: gzip"
 						status_line = strings.Join([]string{status_line, content_type, content_encoding}, "\r\n")
 					} else if strings.TrimSpace(strings.Split(line, " ")[1]) == "invalid-encoding" {
