@@ -137,6 +137,10 @@ func handleConnection(conn net.Conn) {
 
 					status_line = strings.Join([]string{status_line, headers}, "\r\n")
 				}
+			} else {
+				headers := strings.Join([]string{content_type, content_length}, "\r\n")
+
+				status_line = strings.Join([]string{status_line, headers}, "\r\n")
 			}
 
 			response := strings.Join([]string{status_line, body}, "\r\n\r\n")
