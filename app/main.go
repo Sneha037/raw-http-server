@@ -110,13 +110,13 @@ func handleConnection(conn net.Conn) {
 			m := len("/echo/")
 			mn := len(strings.TrimSpace(target))
 
-			n := len(request)
+			//n := len(request)
 
 			body := target[m:mn]
 			fmt.Println(body)
 			fmt.Println(mn - m)
 
-			encoding := request[n-1]
+			//encoding := request[n-1]
 
 			content_type := "Content-Type: text/plain"
 			content_length := strings.Join([]string{"Content-Length:", strconv.Itoa(mn - m)}, " ")
@@ -128,16 +128,23 @@ func handleConnection(conn net.Conn) {
 
 			status_line := strings.Join([]string{version, status}, " ")
 
-			if strings.HasPrefix(encoding, "Accept-Encoding") {
-				if strings.TrimSpace(strings.Split(encoding, " ")[1]) == "gzip" {
-					content_encoding := "Content-Encoding: gzip"
-					status_line = strings.Join([]string{status_line, content_type, content_encoding}, "\r\n")
-				} else if strings.TrimSpace(strings.Split(encoding, " ")[1]) == "invalid-encoding" {
-					headers := strings.Join([]string{content_type, content_length}, "\r\n")
+			flag := false
 
-					status_line = strings.Join([]string{status_line, headers}, "\r\n")
+			for _, line := range request {
+				if strings.HasPrefix(line, "Accept-Encoding") {
+					if strings.TrimSpace(strings.Split(line, " ")[1]) == "gzip" {
+						content_encoding := "Content-Encoding: gzip"
+						status_line = strings.Join([]string{status_line, content_type, content_encoding}, "\r\n")
+					} else if strings.TrimSpace(strings.Split(line, " ")[1]) == "invalid-encoding" {
+						headers := strings.Join([]string{content_type, content_length}, "\r\n")
+
+						status_line = strings.Join([]string{status_line, headers}, "\r\n")
+					}
+					flag = true
+					break
 				}
-			} else {
+			}
+			if !flag {
 				headers := strings.Join([]string{content_type, content_length}, "\r\n")
 
 				status_line = strings.Join([]string{status_line, headers}, "\r\n")
