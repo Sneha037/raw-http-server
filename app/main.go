@@ -51,6 +51,7 @@ func main() {
 }
 
 func handleConnection(conn net.Conn) {
+	fg := false
 	for {
 		defer conn.Close()
 
@@ -105,7 +106,21 @@ func handleConnection(conn net.Conn) {
 
 					res := strings.Join([]string{status_line, headers}, "\r\n")
 
-					response := strings.Join([]string{res, string(fileContent)}, "\r\n\r\n")
+					for _, header := range request {
+						if strings.HasPrefix(header, "Connection: close") {
+							fg = true
+							break
+						}
+					}
+
+					response := ""
+
+					if fg {
+						response = strings.Join([]string{res, "Connection: close"}, "\r\n")
+						response = strings.Join([]string{response, string(fileContent)}, "\r\n\r\n")
+					} else {
+						response = strings.Join([]string{res, string(fileContent)}, "\r\n\r\n")
+					}
 
 					conn.Write([]byte(response))
 				}
@@ -172,7 +187,23 @@ func handleConnection(conn net.Conn) {
 					status_line = strings.Join([]string{status_line, headers}, "\r\n")
 				}
 
-				response := strings.Join([]string{status_line, body}, "\r\n\r\n")
+				for _, header := range request {
+					if strings.HasPrefix(header, "Connection: close") {
+						fg = true
+						break
+					}
+				}
+
+				response := ""
+
+				if fg {
+					response = strings.Join([]string{status_line, "Connection: close"}, "\r\n")
+					response = strings.Join([]string{response, body}, "\r\n\r\n")
+				} else {
+					response = strings.Join([]string{status_line, body}, "\r\n\r\n")
+				}
+
+				//response := strings.Join([]string{status_line, body}, "\r\n\r\n")
 
 				fmt.Println(response)
 
@@ -195,8 +226,23 @@ func handleConnection(conn net.Conn) {
 
 				res := strings.Join([]string{status_line, headers}, "\r\n")
 
-				response := strings.Join([]string{res, user_agent}, "\r\n\r\n")
+				for _, header := range request {
+					if strings.HasPrefix(header, "Connection: close") {
+						fg = true
+						break
+					}
+				}
 
+				response := ""
+
+				if fg {
+					response = strings.Join([]string{res, "Connection: close"}, "\r\n")
+					response = strings.Join([]string{response, user_agent}, "\r\n\r\n")
+				} else {
+					response = strings.Join([]string{res, user_agent}, "\r\n\r\n")
+				}
+
+				//response := strings.Join([]string{res, user_agent}, "\r\n\r\n")
 				conn.Write([]byte(response))
 
 			} else if target == "/" {
@@ -221,11 +267,9 @@ func handleConnection(conn net.Conn) {
 			//}
 		}
 
-		for _, header := range request {
-			if strings.HasPrefix(header, "Connection: close") {
-				conn.Close()
-				return
-			}
+		if fg {
+			conn.Close()
+			return
 		}
 	}
 }
