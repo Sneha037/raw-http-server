@@ -128,18 +128,18 @@ func handleConnection(conn net.Conn) {
 
 			status_line := strings.Join([]string{version, status}, " ")
 
-			headers := strings.Join([]string{content_type, content_length}, "\r\n")
-
-			res := strings.Join([]string{status_line, headers}, "\r\n")
-
 			if strings.HasPrefix(encoding, "Accept-Encoding") {
 				if strings.TrimSpace(strings.Split(encoding, " ")[1]) == "gzip" {
 					content_encoding := "Content-Encoding: gzip"
-					res = strings.Join([]string{res, content_encoding}, "\r\n")
+					status_line = strings.Join([]string{status_line, content_type, content_encoding}, "\r\n")
+				} else if strings.TrimSpace(strings.Split(encoding, " ")[1]) == "invalid-encoding" {
+					headers := strings.Join([]string{content_type, content_length}, "\r\n")
+
+					status_line = strings.Join([]string{status_line, headers}, "\r\n")
 				}
 			}
 
-			response := strings.Join([]string{res, body}, "\r\n\r\n")
+			response := strings.Join([]string{status_line, body}, "\r\n\r\n")
 			fmt.Println(response)
 
 			//buf := make([]byte, 1024)
