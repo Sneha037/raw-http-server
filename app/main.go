@@ -110,9 +110,13 @@ func handleConnection(conn net.Conn) {
 			m := len("/echo/")
 			mn := len(strings.TrimSpace(target))
 
+			n := len(request)
+
 			body := target[m:mn]
 			fmt.Println(body)
 			fmt.Println(mn - m)
+
+			encoding := request[n-1]
 
 			content_type := "Content-Type: text/plain"
 			content_length := strings.Join([]string{"Content-Length:", strconv.Itoa(mn - m)}, " ")
@@ -127,6 +131,13 @@ func handleConnection(conn net.Conn) {
 			headers := strings.Join([]string{content_type, content_length}, "\r\n")
 
 			res := strings.Join([]string{status_line, headers}, "\r\n")
+
+			if strings.HasPrefix(encoding, "Accept-Encoding") {
+				if strings.TrimSpace(strings.Split(encoding, " ")[1]) == "gzip" {
+					content_encoding := "Content-Encoding: gzip"
+					res = strings.Join([]string{res, content_encoding}, "\r\n")
+				}
+			}
 
 			response := strings.Join([]string{res, body}, "\r\n\r\n")
 			fmt.Println(response)
